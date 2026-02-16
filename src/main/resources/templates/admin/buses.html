@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Avanza - Gestión de Buses</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root { --avanza-blue: #003366; }
+        .sidebar { min-height: 100vh; background: #212529; color: white; }
+        .nav-link { color: rgba(255,255,255,.7); transition: 0.3s; }
+        .nav-link:hover { color: white; background: rgba(255,255,255,0.1); }
+        .nav-link.active { color: white; background: var(--avanza-blue); border-radius: 5px; }
+        .card { border: none; border-radius: 12px; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-2 d-none d-md-block sidebar p-3 shadow">
+                <h3 class="text-center text-primary fw-bold mt-2">AVANZA</h3>
+                <hr class="text-secondary">
+                <ul class="nav flex-column gap-2">
+                    <li class="nav-item"><a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin/buses"><i class="bi bi-bus-front me-2"></i> Buses</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/rutas"><i class="bi bi-map me-2"></i> Rutas</a></li>
+                </ul>
+            </nav>
+
+            <main class="col-md-10 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold text-dark">Gestión de Flota</h2>
+                    <span class="badge bg-primary px-3 py-2">Módulo Logístico</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card shadow-sm p-4">
+                            <h5 class="card-title mb-4 text-secondary"><i class="bi bi-plus-circle me-2"></i>Registrar Bus</h5>
+                            <form th:action="@{/admin/buses/guardar}" method="post" id="formBus">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Placa</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                                        <input type="text" id="p1" class="form-control text-uppercase text-center" 
+                                               maxlength="3" placeholder="ABC" required pattern="[A-Z0-9]{3}">
+                                        
+                                        <span class="input-group-text">-</span>
+                                        
+                                        <input type="text" id="p2" class="form-control text-center" 
+                                               maxlength="3" placeholder="123" required pattern="[0-9]{3}">
+                                        
+                                        <input type="hidden" name="placa" id="placaCompleta">
+                                    </div>
+                                    <div class="form-text">Use letras/números a la izquierda y solo números a la derecha.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Modelo del Vehículo</label>
+                                    <input type="text" name="modelo" class="form-control" placeholder="Ej: Mercedes-Benz" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Capacidad de Asientos</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-people"></i></span>
+                                        <input type="number" name="capacidad" class="form-control" placeholder="40" required min="1">
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mt-2 shadow">
+                                    <i class="bi bi-save me-2"></i>Guardar Bus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-white py-3 text-dark fw-bold">Unidades en el Sistema</div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-4">Placa</th>
+                                                <th>Modelo</th>
+                                                <th>Capacidad</th>
+                                                <th class="text-center">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="b : ${buses}">
+                                                <td class="ps-4 fw-bold text-primary" th:text="${b.placa}"></td>
+                                                <td th:text="${b.modelo}"></td>
+                                                <td><span class="badge rounded-pill bg-secondary" th:text="${b.capacidad + ' asientos'}"></span></td>
+                                                <td class="text-center">
+                                                    <button class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const p1 = document.getElementById('p1');
+        const p2 = document.getElementById('p2');
+        const hidden = document.getElementById('placaCompleta');
+
+        // Lógica de Bloque 1
+        p1.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+            if (this.value.length === 3) p2.focus();
+            actualizar();
+        });
+
+        // Lógica de Bloque 2 (Solo números)
+        p2.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            actualizar();
+        });
+
+        // Regresar al primer cuadro si borra todo en el segundo
+        p2.addEventListener('keydown', function(e) {
+            if (e.key === "Backspace" && this.value === "") {
+                p1.focus();
+            }
+        });
+
+        function actualizar() {
+            hidden.value = p1.value + "-" + p2.value;
+        }
+
+        document.getElementById('formBus').addEventListener('submit', function(e) {
+            if (p1.value.length < 3 || p2.value.length < 3) {
+                e.preventDefault();
+                alert("Complete el formato de placa: 3 caracteres - 3 números.");
+            }
+        });
+    </script>
+</body>
+</html>

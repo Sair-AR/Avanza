@@ -1,0 +1,23 @@
+<form th:action="@{/admin/viajes/guardar}" th:object="${viaje}" method="post">
+    <div class="mb-3">
+        <label>Seleccionar Bus:</label>
+        <select th:field="*{bus}" class="form-control" required>
+            <option th:each="b : ${buses}" th:value="${b.id}" th:text="${b.placa + ' - ' + b.modelo}"></option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Seleccionar Ruta:</label>
+        <select th:field="*{ruta}" class="form-control" required>
+            <option th:each="r : ${rutas}" th:value="${r.id}" th:text="${r.origen + ' a ' + r.destino}"></option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Fecha y Hora:</label>
+        <input type="datetime-local" th:field="*{fechaHora}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>Precio Base (S/):</label>
+        <input type="number" step="0.01" th:field="*{precioBase}" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-success">Programar Viaje</button>
+</form>
